@@ -9,13 +9,32 @@ TEST_DIR        = ./tests
 OBJECT_DIR		= $(SRC_DIR)/object
 INCLUDE_DIR     = -I ./include
 INCLUDE_DIR     += -I ./tests
-MAKE_DIR_CMD	= mkdir $(OBJECT_DIR)
+IS_CYGWIN       := $(if $(wildcard /usr/bin/uname.exe),CYGWIN,)
+ifeq ($(IS_CYGWIN),CYGWIN)
+CC              = gcc
+LINK            = gcc
+AR              = ar
+CHK             = checkmk
+MAKE_DIR_CMD    = mkdir -p $(OBJECT_DIR)
+RM              = rm -f
+else
+CYGWIN_ROOT     ?= C:/cygwin64
+override SHELL := $(COMSPEC)
+CC              = $(CYGWIN_ROOT)/bin/gcc.exe
+LINK            = $(CYGWIN_ROOT)/bin/gcc.exe
+AR              = $(CYGWIN_ROOT)/bin/ar.exe
+CHK             = $(CYGWIN_ROOT)/bin/checkmk.exe
+MAKE_DIR_CMD    = if not exist "$(subst /,\,$(OBJECT_DIR))" mkdir "$(subst /,\,$(OBJECT_DIR))"
+RM              = del /Q
+endif
 
-CC  			= gcc
-LINK  			= gcc
-AR				= ar
-CHK   			= checkmk
+ifeq ($(IS_CYGWIN),CYGWIN)
 CHECK_FOR_CHK	:=	$(shell command -v $(CHK) 2> /dev/null)
+else
+CHECK_FOR_CHK	:=	$(shell if exist "$(subst /,\,$(CHK))" echo found)
+endif
+
+.DEFAULT_GOAL := all
 
 #*******************************************************************************
 # Build options
@@ -36,7 +55,7 @@ CFLAGS          += $(INCLUDE_DIR)
 CFLAGS          += $(PFLAGS)
 CFLAGS          += $(DEBUG)
 $(info [DBG] CFLAGS = $(CFLAGS))
-LFLAGS			= 	$(PFLAGS) -static -L.
+LFLAGS = $(PFLAGS) -L.
 
 # -DDEBUG_TRACE	Will turn on deep trace per function
 # -DEXCEPTION	Will use the real exceptions with the 'try' that's in the test harness
@@ -93,7 +112,12 @@ help:
 	@echo "  PFLAGS=$(PROFLAGS)   - Enable gprof profiling"
 	@echo ""
 
+ifeq ($(IS_CYGWIN),CYGWIN)
 all:	$(OBJECT_DIR) stack.exe libstack.a test_harness unity_test_harness
+else
+all:
+	"$(CYGWIN_ROOT)/bin/bash.exe" -lc "cd '$(CURDIR)' && export PATH=/usr/bin:/bin:\$$PATH; make all"
+endif
 
 lib:	$(LIBS)
 
@@ -137,7 +161,7 @@ $(OBJECT_DIR)/test01.o:	test01.c
 unity_test_harness: unitytest.exe
 
 unitytest.exe:	libstack.a $(OBJECT_DIR)/unity.o $(OBJECT_DIR)/unitytest.o
-	$(CC) -o unitytest.exe $(OBJECT_DIR)/unity.o $(OBJECT_DIR)/unitytest.o -static -L. -lstack 
+	$(CC) -o unitytest.exe $(OBJECT_DIR)/unity.o $(OBJECT_DIR)/unitytest.o -L. -lstack 
 $(OBJECT_DIR)/unity.o:	unity/unity.c
 	$(CC) $(CFLAGS) -I unity/ unity/unity.c -o $(OBJECT_DIR)/unity.o
 $(OBJECT_DIR)/unitytest.o:	unitytest.c
@@ -169,26 +193,20 @@ splint-it:
 	$(CODE_CHECK) $(CODE_CHECK_ARGS) $(SRC_DIR)/stack.c     
 
 clean:
-	rm -f stack.exe
-	rm -f stack_check.exe
-	rm -f unitytest.exe
-	rm -f $(OBJECT_DIR)/stack.o
-	rm -f libstack.a
-	rm -f $(OBJECT_DIR)/test01.o
-	rm -f $(OBJECT_DIR)/test_empty.o
-	rm -f $(OBJECT_DIR)/test_push.o
-	rm -f $(OBJECT_DIR)/test_size.o
-	rm -f $(OBJECT_DIR)/test_swap.o
-	rm -f $(OBJECT_DIR)/test_top.o
-	rm -f $(OBJECT_DIR)/test_pop.o
-	rm -f $(OBJECT_DIR)/main.o
-	rm -f $(OBJECT_DIR)/trap.o
-	rm -f $(OBJECT_DIR)/unity.o
-	rm -f $(OBJECT_DIR)/unitytest.o
-	rm -f *.gcno
-	rm -f *.gcda
-	rm -f gmon.out
-	rm -f core
+ifeq ($(IS_CYGWIN),CYGWIN)
+	$(RM) stack.exe stack_check.exe unitytest.exe libstack.a gmon.out core
+	$(RM) $(OBJECT_DIR)/*.o *.gcno *.gcda
+else
+	@if exist stack.exe del /Q /F stack.exe
+	@if exist stack_check.exe del /Q /F stack_check.exe
+	@if exist unitytest.exe del /Q /F unitytest.exe
+	@if exist libstack.a del /Q /F libstack.a
+	@if exist gmon.out del /Q /F gmon.out
+	@if exist core del /Q /F core
+	@if exist $(subst /,\,$(OBJECT_DIR))\*.o del /Q /F $(subst /,\,$(OBJECT_DIR))\*.o
+	@if exist *.gcno del /Q /F *.gcno
+	@if exist *.gcda del /Q /F *.gcda
+endif
 
 #
 # Fin

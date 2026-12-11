@@ -44,6 +44,10 @@ $ make all
 
 </code>
 
+Running `make` without a target builds the default `all` target. On Windows,
+the makefile uses Cygwin GCC from `C:\cygwin64` unless `CYGWIN_ROOT` is
+overridden. The VS Code workspace defaults new terminals to Cygwin Bash.
+
 ##### CMake
 
 <code>
@@ -57,6 +61,27 @@ $ cmake ..
 $ make
 
 </code>
+
+### VS Code on Windows with Cygwin
+
+The workspace tasks use Cygwin installed at `C:\cygwin64`. If Cygwin is
+installed elsewhere, update the Bash executable path in `.vscode/tasks.json`.
+
+* Press `Ctrl+Shift+B` to build `stack.exe`.
+* Open **Terminal > Run Task** and select **Run stack.exe (Cygwin)** to build
+  and run it in the VS Code terminal.
+* To run it in a separate Cygwin window, open that window, change to the
+  project directory, and run `./stack.exe`.
+
+This executable is built by Cygwin GCC and uses the Cygwin runtime; run it
+from Cygwin Bash rather than a plain Windows command prompt.
+If you launch it from PowerShell, add the Cygwin runtime directory to `PATH`
+first:
+
+```powershell
+$env:PATH = "C:\cygwin64\bin;$env:PATH"
+.\stack.exe
+```
 
 ## 🧪 Test Coverage
 

@@ -2,8 +2,10 @@
  *****************************************************************************
  * @file   stack.c
  * @brief  C Programming Examples -  Simple Stack implementation
+ *         Only stores integer values
+ *         Stacks are a LIFO (Last In First Out) data structure.
+ *         This implementation uses a static array to store the stack values.
  * @author onyettr
- * @bug    no known bugs
  ***************************************************************************** 
  */
 
@@ -23,13 +25,9 @@ static bool isEmpty(Stack_t *pStack);
 
 /**
  * @fn         static int isEmpty(Stack_t *pStack)
- *
  * @param[in]  *pStack stack to test
- *
  * @brief      tests if stack is empty.
- *
  * @return     bool True or False
- *
  * @note       none
  */
 static bool isEmpty(Stack_t *pStack) {
@@ -71,7 +69,6 @@ int pop(Stack_t *pStack) {
   return pStack->pStack[pStack->StackTop--];
 }
 
-
 /**
  * @fn            int top(Stack_t *pStack) 
  * @brief         Returns the top of the stack, does not move the
@@ -105,7 +102,7 @@ int top(Stack_t *pStack) {
  * @note
  */
 int push(Stack_t *pStack, int element) {
-  if ( pStack == NULL ) {
+  if (pStack == NULL) {
     Thrower(e_stacknotcreated);
 
     return -1;      
@@ -138,7 +135,7 @@ int swap(Stack_t *srcStack, Stack_t *dstStack) {
   /*
    * TODO: If one is NULL we should simply allocate a new stack
    */
-  if ( srcStack == NULL || dstStack == NULL) {
+  if (srcStack == NULL || dstStack == NULL) {
 	  Thrower(e_stacknotcreated);
 
 	  return -1;
@@ -146,7 +143,7 @@ int swap(Stack_t *srcStack, Stack_t *dstStack) {
 
   if (srcStack->pStack == NULL || dstStack->pStack == NULL) {
 	  Thrower(e_stacknotcreated);
-printf("swap - stacked has been freed already!\n");
+    printf("swap - stacked has been freed already!\n");
 	  return -1;
   }
 
@@ -172,12 +169,12 @@ printf("swap - stacked has been freed already!\n");
 
   if (srcStack->StackMax < dstStack->StackMax) {                    /* We need to reallocate more memory for the source */
 	  int *newStack;
-          int StackTop;
+    int StackTop;
 	  
 	  newStack = realloc(srcStack->pStack, dstStack->StackMax); /* Add more memory                                  */
 	  srcStack->pStack = newStack;                              /* update to the new stack                          */
 	  srcStack->StackMax = dstStack->StackMax;                  /* update the stack size                            */
-printf("realloc src\n");
+    printf("realloc src\n");
 
 	  counter = dstStack->StackMax;
 	  for (i=0; i < counter; i++) {
@@ -193,12 +190,12 @@ printf("realloc src\n");
 
   if (dstStack->StackMax < srcStack->StackMax) {                    /* We need to reallocate more memory for the source */
 	  int *newStack;
-          int StackTop;
+    int StackTop;
 	  
 	  newStack = realloc(dstStack->pStack, srcStack->StackMax); /* Add more memory                                  */
 	  dstStack->pStack = newStack;                              /* update to the new stack                          */
 	  dstStack->StackMax = srcStack->StackMax;                  /* update the stack size                            */
-printf("realloc dst\n");
+    printf("realloc dst\n");
 
 	  counter = srcStack->StackMax;
 	  for (i=0; i < counter; i++) {
